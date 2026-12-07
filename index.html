@@ -378,7 +378,6 @@
     min-height: 0;
   }
 
-  /* Seletor horizontal de 4 lutadores */
   .brawler-roster-strip {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -447,7 +446,6 @@
     flex-shrink: 0;
   }
 
-  /* Grid Bento de Detalhes + Acessórios + Melhorias */
   .brawler-bento-grid {
     display: grid;
     grid-template-columns: 1.08fr 0.92fr;
@@ -1398,7 +1396,7 @@
   <button class="btn" id="btnConfirmMode">CONFIRMAR MODO</button>
 </div>
 
-<!-- SCREEN: BRAWLERS & UPGRADES (NOVO DESIGN UI/UX COM SVG) -->
+<!-- SCREEN: BRAWLERS & UPGRADES -->
 <div class="screen" id="screenBrawlers">
   <div class="brawlers-header-bar">
     <div class="brawlers-title-group">
@@ -2736,7 +2734,6 @@
         ctx.arc(2, 0, r * 0.42, 0, Math.PI * 2);
         ctx.fill();
       } else if (this.style === 'cr7') {
-        // Esfera de energia dourada e esmeralda do Davi Henrique Cr7 Jr
         const r = this.isSuper ? 16 : 10;
         ctx.fillStyle = this.color;
         ctx.beginPath();
@@ -2978,7 +2975,7 @@
   }
 
   /* ==========================================================================
-     10. COMBAT SYSTEM (INCLUINDO HABILIDADES DO DAVI HENRIQUE CR7 JR)
+     10. COMBAT SYSTEM
      ========================================================================== */
   class CombatSystem {
     constructor(audio, particles) {
@@ -3225,7 +3222,6 @@
             }));
           });
         } else {
-          // Cr7 Acessório 2: Siiiiu! Sísmico
           this.particles.spawnRing(user.x, user.y, '#fbbf24', 195, 0.42);
           for (const other of this.brawlers) {
             if (!other.alive || other.id === user.id || (user.team && other.team === user.team)) continue;
@@ -3910,7 +3906,7 @@
   }
 
   /* ==========================================================================
-     13. CAMERA & RENDERER (INDICADOR DA BOLA + SEM INDICADOR DE INIMIGOS)
+     13. CAMERA & RENDERER (CÂMERA MAIS ALTA COM +4 QUADRADOS DE VISÃO NO HORIZONTAL)
      ========================================================================== */
   class Camera {
     constructor() {
@@ -3921,7 +3917,11 @@
 
     follow(target, viewW, viewH, map, dt) {
       const refDim = Math.max(viewW, viewH);
-      this.zoom = Math.max(0.58, Math.min(0.95, refDim / 1280));
+      // Base anterior (refDim / 1280); somamos +4 quadrados (4 * 64 = 256px) na largura visível horizontal
+      const baseZoom = Math.max(0.58, Math.min(0.95, refDim / 1280));
+      const baseVisibleTilesX = refDim / (baseZoom * map.tileSize);
+      const extraTiles = viewW >= viewH ? 4 : 2;
+      this.zoom = Math.max(0.42, Math.min(0.88, refDim / ((baseVisibleTilesX + extraTiles) * map.tileSize)));
 
       const effectiveW = viewW / this.zoom;
       const effectiveH = viewH / this.zoom;
@@ -4009,7 +4009,6 @@
 
       ctx.restore();
 
-      // Apenas o indicador de onde a bola está (indicadores de inimigos removidos)
       if (!isBuilder && player && modeState && modeState.ball) {
         this.drawBallOffscreenIndicator(ctx, modeState.ball, camera);
       }
@@ -4409,7 +4408,6 @@
         ctx.fillStyle = b.config.secondaryColor;
         ctx.fillRect(12 + recoil, -6, b.radius, 12);
       } else if (b.config.id === 'cr7') {
-        // Faixa dourada de craque e chuteira energética
         ctx.fillRect(8 + recoil, -5, b.radius + 11, 10);
         ctx.fillStyle = '#fbbf24';
         ctx.fillRect(12 + recoil, -2.5, b.radius + 5, 5);
@@ -4485,12 +4483,10 @@
       ctx.restore();
     }
 
-    // Indicador na borda da tela apontando exatamente para onde a BOLA está
     drawBallOffscreenIndicator(ctx, ball, camera) {
       const screenX = (ball.x - camera.x) * camera.zoom;
       const screenY = (ball.y - camera.y) * camera.zoom;
 
-      // Só exibe o indicador quando a bola sai da visão visível da tela
       if (screenX >= 18 && screenX <= this.width - 18 && screenY >= 18 && screenY <= this.height - 18) return;
 
       const cx = this.width * 0.5;
@@ -4503,7 +4499,6 @@
       ctx.save();
       ctx.translate(ix, iy);
 
-      // Seta direcional branca/dourada apontando para a bola
       ctx.save();
       ctx.rotate(angle);
       ctx.fillStyle = '#ffb703';
@@ -4518,7 +4513,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // Círculo indicador com mini-bola no centro
       ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
       ctx.shadowBlur = 8;
       ctx.fillStyle = '#ffffff';
@@ -4663,7 +4657,6 @@
       const calcSuperCd = (cfg.superCooldown * cdMult).toFixed(1);
 
       detailEl.innerHTML = `
-        <!-- COLUNA ESQUERDA: PERFIL, ATRIBUTOS E 2 ACESSÓRIOS -->
         <div class="bento-card">
           <div>
             <div class="hero-profile-row">
@@ -4708,7 +4701,6 @@
           </div>
         </div>
 
-        <!-- COLUNA DIREITA: 5 CAMPOS DE MELHORIA (ESCOLHA ATÉ 3) -->
         <div class="bento-card">
           <div class="section-kicker">
             <span>Campos de Melhoria</span>
